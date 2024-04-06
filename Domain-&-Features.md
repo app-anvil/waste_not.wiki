@@ -28,4 +28,5 @@ User chooses how many units of the item he has consumed and this value is decrea
 This action is allow only if the units of the item is greater than 1.
 
 ### Completely consume an item
-The item will be removed from the inventory. User can undo the action.
+This action is similar to [delete item](#delete-item).
+The item will be removed from the inventory. User can undo the action, in this case a new item with same information is created.
