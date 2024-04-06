@@ -22,3 +22,10 @@ User deletes the item from his inventory. User can undo the deletion, in this ca
 
 ### Open item
 A user can open one item at a time. Opening an item means decrease the unit of the item by 1 each time and creating a new item with the date the user opened the item. 
+
+### Consume an item
+User chooses how many units of the item he has consumed and this value is decrease from the total item units.
+This action is allow only if the units of the item is greater than 1.
+
+### Completely consume an item
+The item will be removed from the inventory. User can undo the action.
