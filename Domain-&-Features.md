@@ -16,5 +16,9 @@ TBD
 
 See [add item discussion](https://github.com/app-anvil/waste_not/discussions/61) to know if user wants to add an item that is the same as an existing item.
 
-
 ### Delete item
+User deletes the item from his inventory. User can undo the deletion, in this case a new item with same information is created.
+
+
+### Open item
+A user can open one item at a time. Opening an item means decrease the unit of the item by 1 each time and creating a new item with the date the user opened the item. 
