@@ -307,8 +307,8 @@ There are several type of notifications:
 
 All notification contains the following fields:
 - **id**: the id of the notification
-- **title: the title of the notification;
-- **body: the content of the notification;
+- **title**: the title of the notification;
+- **body**: the content of the notification;
 - **type**: the type of the notification;
 
 If the notification interacts with some content it will have the `contentId`.
