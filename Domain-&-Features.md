@@ -310,5 +310,9 @@ All notification contains the following fields:
 - **title**: the title of the notification;
 - **body**: the content of the notification;
 - **type**: the type of the notification;
+- **isRead**: indicates if the notification has been read by the user;
 
 If the notification interacts with some content it will have the `contentId`.
+A notification can be created by the system (serializable) or by the app.
+
+All notifications are listed inside the notifications page. 
