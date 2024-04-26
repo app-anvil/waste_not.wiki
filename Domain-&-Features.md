@@ -304,6 +304,7 @@ There are several type of notifications:
 - daily notification: what did you consume today or what did you buy today? -> open the app
 - reminder notification: user does not open the app by days -> open the app
 - opened item notification: an opened item by days -> open the item page
+- items expired notification: item is expired
 
 All notification contains the following fields:
 - **id**: the id of the notification
