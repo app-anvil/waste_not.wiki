@@ -306,9 +306,9 @@ There are several type of notifications:
 - opened item notification: an opened item by days -> open the item page
 
 All notification contains the following fields:
-- String or int id (the id of the notification)
-- String title;
-- String body;
-- NotificationType type;
+- **id**: the id of the notification
+- **title: the title of the notification;
+- **body: the content of the notification;
+- **type**: the type of the notification;
 
 If the notification interacts with some content it will have the `contentId`.
