@@ -297,3 +297,18 @@ This action is allow only if the units of the item is greater than 1.
 
 This action is similar to [delete item](#delete-item).
 The item will be removed from the inventory. User can undo the action, in this case a new item with same information is created.
+
+# Notifications
+There are several type of notifications:
+- expiring notification: item is going to expire / to be eaten soon -> open the item page
+- daily notification: what did you consume today or what did you buy today? -> open the app
+- reminder notification: user does not open the app by days -> open the app
+- opened item notification: an opened item by days -> open the item page
+
+All notification contains the following fields:
+- String or int id (the id of the notification)
+- String title;
+- String body;
+- NotificationType type;
+
+If the notification interacts with some content it will have the `contentId`.
