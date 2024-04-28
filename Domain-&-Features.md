@@ -317,3 +317,10 @@ If the notification interacts with some content it will have the `contentId`.
 A notification can be created by the system (serializable) or by the app.
 
 All notifications are listed inside the notifications page. 
+
+## How do notifications work?
+A notification is show by the operation system. The notification must have all required field to be shown and handled. 
+The notification is store in the local db only if the user interact with it, otherwise there is no way to store the notification. Maybe it can be possible before or after the notification is shown. 
+
+Schedule / daily: TBD
+PUSH: TBD
