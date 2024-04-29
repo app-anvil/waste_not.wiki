@@ -300,11 +300,11 @@ The item will be removed from the inventory. User can undo the action, in this c
 
 # Notifications
 There are several type of notifications:
-- expiring notification: item is going to expire / to be eaten soon -> open the item page
+- expiring notification: item is going to expire / to be eaten soon -> open the item page (grouped)
 - daily notification: what did you consume today or what did you buy today? -> open the app
 - reminder notification: user does not open the app by days -> open the app
-- opened item notification: an opened item by days -> open the item page
-- expired item notification: item is expired
+- opened item notification: an opened item by days -> open the item page (grouped)
+- expired item notification: item is expired (grouped)
 
 All notification contains the following fields:
 - **id**: the id of the notification
@@ -313,7 +313,9 @@ All notification contains the following fields:
 - **type**: the type of the notification;
 - **isRead**: indicates if the notification has been read by the user;
 
-If the notification interacts with some content it will have the `contentId`.
+~If the notification interacts with some content it will have the `contentId`.~
+A notification can have a serialisable payload with only a date time. 
+On tap the app uses the date time and the type of the notification to fetch the right contents / items
 A notification can be created by the system (serializable) or by the app.
 
 All notifications are listed inside the notifications page. 
