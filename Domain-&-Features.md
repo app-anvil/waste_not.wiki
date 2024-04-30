@@ -22,7 +22,6 @@ interface ProductEntity {
   {abstract} +int? get unsealedLifeTimeInDays()
   {abstract} +Measure? get measure()
 }
-ProductModel *-- Measure: measure
 ProductEntity --> StorageType: suggestedStorageType
 
 class ProductModel {
@@ -37,6 +36,18 @@ class ProductModel {
   +int? unsealedLifeTimeInDays
   +Measure? measure
 }
+
+class Measure {
+  +double quantity
+  +UnitOfMeasure unitOfMeasure
+}
+ProductModel *-- Measure: measure
+Measure *-- UnitOfMeasure: unitOfMeasure
+enum UnitOfMeasure {
+  KILOGRAM
+  LITER
+}
+ProductEntity <|-- ProductModel
 
 class User {
   +String id
@@ -107,6 +118,7 @@ interface ItemEntity {
   +Date get actualExpiryDate()
   {abstract} +ItemEntity copyWith()
 }
+ProductEntity <.. ItemEntity: references
 
 class ItemModel {
   +String id
@@ -126,18 +138,45 @@ ItemEntity <|-- ItemModel
 
 Storage *-- ItemEntity: storageId
 
-class Measure {
-  +double quantity
-  +UnitOfMeasure unitOfMeasure
-}
-Measure *-- UnitOfMeasure: unitOfMeasure
-enum UnitOfMeasure {
-  KILOGRAM
-  LITER
+
+abstract class Notification {
+  +String id
+  +DateTime createdAt
+  +DateTime scheduledAt
+  +DateTime? readAt
+  +NotificationType type
+  +int localId
+  +String title
+  +String body
+
+  +int? intVal
+  +String? stringVal
+  +bool? boolVal
+  +DateTime? dateTimeVal
+  ---
+  +bool get isRead()
 }
 
-ProductEntity <|-- ProductModel
-ProductEntity <.. ItemEntity: references
+class UserNotification {
+  +String userId
+}
+Notification <|-- UserNotification
+User <-- UserNotification: userId
+
+class HouseUserNotification {
+  +String houseUserId
+  +int counter
+}
+Notification <|-- HouseUserNotification
+HouseUser <-- HouseUserNotification: houseUserId
+
+enum NotificationType {
+  DAILY_REMINDER
+  EXPIRING_ITEMS
+  EXPIRED_ITEMS
+}
+
+Notification *-- NotificationType
 
 @enduml
 ```
@@ -257,6 +296,54 @@ A house has the following properties:
 **<u>NB: it's the house who "owns" the storages with items and not the
 user!</u>**
 
+## Notifications
+
+A notification is a message that the app sends to the user to inform them about
+something.
+
+A notification has the following properties:
+
+- **id***: a unique identifier for the notification
+- **createdAt***: the date and time when the notification was created
+- **scheduledAt***: the date and time when the notification is scheduled to be
+  shown to the user via the app local notification system
+- **readAt**: the date and time when the user read the notification within the
+  app. This property is `null` if the user has not read the notification yet.
+- **type***: the type of the notification
+- **localId***: the id assigned to the notification within the local
+  notification system
+- **title***: the title of the notification
+- **body***: the content of the notification
+
+A notification has several properties such as **intVal**, **stringVal**,
+**boolVal**, etc., that can be used to store additional information about the
+notification. Each notification specific implementation can leverage these
+properties in a different way.
+
+### UserNotification
+
+A notification linked to a specific user regardless of the house they are in.
+
+### HouseUserNotification
+
+A notification linked to a specific user in a specific house. If a user is in
+more than one house, they can have different notifications for each house
+they're in.
+
+This class of notifications has an additional **counter*** property. It is used
+in case the same notification can be scheduled multiple times. An example is the
+`EXPIRING_ITEMS` notification. We foresee that a user will have multiple items
+that are going to expire soon on a certain day, so we want to show a single
+notification for all of them. The counter is used to group these notifications
+together.
+
+When we're scheduling a new notification that may have already been scheduled
+we check if it exists and, in case, increment the counter. On the contrary,
+if we want to un-schedule a notification, we check:
+
+- if the counter is greater than 1, we decrement the counter
+- if the counter is equal to 1, we delete completely the notification
+
 # Features
 
 ## Grouping items
@@ -298,31 +385,32 @@ This action is allow only if the units of the item is greater than 1.
 This action is similar to [delete item](#delete-item).
 The item will be removed from the inventory. User can undo the action, in this case a new item with same information is created.
 
-# Notifications
-There are several type of notifications:
-- expiring notification: item is going to expire / to be eaten soon -> open the item page (grouped)
-- daily notification: what did you consume today or what did you buy today? -> open the app
-- reminder notification: user does not open the app by days -> open the app
-- opened item notification: an opened item by days -> open the item page (grouped)
-- expired item notification: item is expired (grouped)
+## Notifications
 
-All notification contains the following fields:
-- **id**: the id of the notification
-- **title**: the title of the notification;
-- **body**: the content of the notification;
-- **type**: the type of the notification;
-- **isRead**: indicates if the notification has been read by the user;
+### Notification types
 
-~If the notification interacts with some content it will have the `contentId`.~
-A notification can have a serialisable payload with only a date time. 
-On tap the app uses the date time and the type of the notification to fetch the right contents / items
-A notification can be created by the system (serializable) or by the app.
+There are several type of notifications.
 
-All notifications are listed inside the notifications page. 
+#### Notification - Daily reminder
 
-## How do notifications work?
-A notification is show by the operation system. The notification must have all required field to be shown and handled. 
-The notification is store in the local db only if the user interact with it, otherwise there is no way to store the notification. Maybe it can be possible before or after the notification is shown. 
+A notification of type `DAILY_REMINDER` is sent to the user every day to remind
+them to use the app, e.g., _"What did you consume today?"_.
 
-Schedule / daily: TBD
-PUSH: TBD
+#### Notification - Expiring items
+
+A notification of type `EXPIRING_ITEMS` is sent to the user when one or more
+items are going to expire soon, e.g., _"You have N items that are going to
+expire soon"_.
+
+Ideally this notification should be sent at a time when the user is likely to
+decide what they're going to eat next, e.g., in the morning or in the early
+evening before dinner. **The time should be <u>configurable</u> by the user.**
+
+#### Notification - Expired items
+
+A notification of type `EXPIRED_ITEMS` is sent to the user when one or more
+items have expired, e.g., _"You have N items that have expired"_.
+
+### Notification page
+
+All notifications are listed inside the notifications page.
