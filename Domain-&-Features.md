@@ -344,6 +344,13 @@ if we want to un-schedule a notification, we check:
 - if the counter is greater than 1, we decrement the counter
 - if the counter is equal to 1, we delete completely the notification
 
+
+### Notification flow 
+
+After that the notification is scheduled, when the notification is shown and tapped by the user, the plugin can listen and handle the notification and its payload. It knows If the app is been opened by tapping on a notification or the app was already opened when user taps on it.
+On notification tap the plugin run the callback and pass the payload to the `notification service` and the service adds the payload on its `stream`. 
+The main app has a `bloc listener` with a subscription on the notification service stream, so when a payload is added it triggers the payload handler: for now a notification page is pushed.
+
 # Features
 
 ## Grouping items
